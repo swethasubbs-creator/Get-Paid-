@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invoice &amp; Quote Builder · Small Business Kit</title>
+  <meta name="description" content="Make invoices and quotes in any currency with your own tax rates. Free, no sign-up, and your data stays in your browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src 'self' file: data:; style-src 'self' file:; script-src 'self' file:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#0f6b5f">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/kit.css">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+  <a class="kit-skip" href="#editor">Skip to the editor</a>
+
+  <header class="kit-header">
+    <a class="kit-brand" href="./" aria-label="Invoice and Quote Builder, home">
+      <span class="kit-brand-mark" aria-hidden="true">SB</span>
+      <span>
+        <span class="kit-brand-kit">Small Business Kit</span><br>
+        <span class="kit-brand-tool">Invoice &amp; Quote Builder</span>
+      </span>
+    </a>
+    <p class="kit-header-note">No sign-up. Everything stays in this browser.</p>
+  </header>
+
+  <main class="kit-main app" id="app">
+    <!-- Saved documents -->
+    <aside class="app-docs kit-no-print" aria-labelledby="docs-title">
+      <h2 id="docs-title" class="kit-section-title">Your documents</h2>
+      <div class="kit-toolbar">
+        <button type="button" class="kit-btn kit-btn--primary" data-action="new-invoice">New invoice</button>
+        <button type="button" class="kit-btn" data-action="new-quote">New quote</button>
+      </div>
+      <label class="kit-visually-hidden" for="docSearch">Search documents</label>
+      <input id="docSearch" class="kit-input app-search" type="search" placeholder="Search by client or number">
+      <ul id="docList" class="app-doclist" aria-live="polite"></ul>
+      <div class="app-backup">
+        <p class="kit-hint">Your work is saved in this browser only. Download a backup now and then.</p>
+        <div class="kit-toolbar">
+          <button type="button" class="kit-btn kit-btn--sm" data-action="export">Download backup</button>
+          <button type="button" class="kit-btn kit-btn--sm" data-action="import">Restore backup</button>
+          <input id="importFile" type="file" accept="application/json,.json" hidden>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Editor -->
+    <section id="editor" class="app-editor kit-no-print" aria-labelledby="editor-title" tabindex="-1">
+      <div class="app-editor-head">
+        <h2 id="editor-title" class="kit-section-title">Edit</h2>
+        <div class="kit-toolbar">
+          <div class="kit-segmented" role="radiogroup" aria-label="Document type">
+            <input type="radio" name="docType" id="typeInvoice" value="invoice" data-field="type">
+            <label for="typeInvoice">Invoice</label>
+            <input type="radio" name="docType" id="typeQuote" value="quote" data-field="type">
+            <label for="typeQuote">Quote</label>
+          </div>
+          <label class="kit-visually-hidden" for="status">Status</label>
+          <select id="status" class="kit-select app-status" data-field="status"></select>
+        </div>
+      </div>
+
+      <div class="kit-toolbar app-actions">
+        <button type="button" class="kit-btn kit-btn--primary" data-action="print">Print or save as PDF</button>
+        <button type="button" class="kit-btn" data-action="convert" id="convertBtn">Turn into invoice</button>
+        <button type="button" class="kit-btn" data-action="duplicate">Duplicate</button>
+        <button type="button" class="kit-btn kit-btn--danger" data-action="delete">Delete</button>
+        <a class="kit-btn kit-btn--ghost app-jump" href="#paper">See preview</a>
+      </div>
+
+      <details class="kit-card" id="fromCard">
+        <summary><h3 class="app-summary-title">Your business</h3><span class="kit-hint" id="fromSummary"></span></summary>
+        <div class="kit-grid app-gap">
+          <div class="kit-field"><label for="fromName">Business name</label><input id="fromName" class="kit-input" data-field="from.name" autocomplete="organization"></div>
+          <div class="kit-field"><label for="fromEmail">Email</label><input id="fromEmail" class="kit-input" type="email" data-field="from.email" autocomplete="email"></div>
+          <div class="kit-field"><label for="fromPhone">Phone</label><input id="fromPhone" class="kit-input" type="tel" data-field="from.phone" autocomplete="tel"></div>
+          <div class="kit-field"><label for="fromWebsite">Website</label><input id="fromWebsite" class="kit-input" data-field="from.website" autocomplete="url"></div>
+          <div class="kit-field"><label for="fromTaxId">Tax or business number</label><input id="fromTaxId" class="kit-input" data-field="from.taxId"><span class="kit-hint">For example a VAT, GST, ABN or EIN number</span></div>
+          <div class="kit-field app-span-2"><label for="fromAddress">Address</label><textarea id="fromAddress" class="kit-textarea" data-field="from.address" rows="3" autocomplete="street-address"></textarea></div>
+          <div class="kit-field app-span-2">
+            <span class="kit-label" id="logoLabel">Logo</span>
+            <div class="kit-toolbar">
+              <img id="logoThumb" class="app-logo-thumb" alt="" hidden>
+              <button type="button" class="kit-btn kit-btn--sm" data-action="choose-logo" aria-describedby="logoHint">Choose image</button>
+              <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+              <button type="button" class="kit-btn kit-btn--sm kit-btn--ghost" data-action="remove-logo" id="removeLogo" hidden>Remove logo</button>
+            </div>
+            <span class="kit-hint" id="logoHint">PNG, JPG, WebP or SVG, up to 250 KB</span>
+          </div>
+        </div>
+        <p class="kit-hint">These details are remembered for your next document. Past documents keep the details they were made with.</p>
+      </details>
+
+      <section class="kit-card" aria-labelledby="clientTitle">
+        <h3 id="clientTitle" class="app-card-title">Bill to</h3>
+        <div class="kit-grid">
+          <div class="kit-field"><label for="clientName">Client name</label><input id="clientName" class="kit-input" data-field="client.name"></div>
+          <div class="kit-field"><label for="clientEmail">Client email</label><input id="clientEmail" class="kit-input" type="email" data-field="client.email"></div>
+          <div class="kit-field app-span-2"><label for="clientAddress">Client address</label><textarea id="clientAddress" class="kit-textarea" data-field="client.address" rows="3"></textarea></div>
+          <div class="kit-field"><label for="clientTaxId">Client tax number</label><input id="clientTaxId" class="kit-input" data-field="client.taxId"></div>
+        </div>
+      </section>
+
+      <section class="kit-card" aria-labelledby="detailsTitle">
+        <h3 id="detailsTitle" class="app-card-title">Details</h3>
+        <div class="kit-grid">
+          <div class="kit-field"><label for="number" id="numberLabel">Invoice number</label><input id="number" class="kit-input" data-field="number"></div>
+          <div class="kit-field"><label for="reference">Reference or PO number</label><input id="reference" class="kit-input" data-field="reference"></div>
+          <div class="kit-field"><label for="issueDate">Date</label><input id="issueDate" class="kit-input" type="date" data-field="issueDate"></div>
+          <div class="kit-field">
+            <label for="dueDate" id="dueLabel">Due date</label>
+            <input id="dueDate" class="kit-input" type="date" data-field="dueDate">
+            <div class="kit-toolbar app-quick" aria-label="Set due date">
+              <button type="button" class="kit-btn kit-btn--sm" data-days="0">On receipt</button>
+              <button type="button" class="kit-btn kit-btn--sm" data-days="14">14 days</button>
+              <button type="button" class="kit-btn kit-btn--sm" data-days="30">30 days</button>
+              <button type="button" class="kit-btn kit-btn--sm" data-days="60">60 days</button>
+            </div>
+          </div>
+          <div class="kit-field"><label for="currency">Currency</label><select id="currency" class="kit-select" data-field="currency"></select></div>
+          <div class="kit-field"><label for="locale">Number and date style</label><select id="locale" class="kit-select" data-field="locale"></select></div>
+        </div>
+      </section>
+
+      <section class="kit-card" aria-labelledby="itemsTitle">
+        <h3 id="itemsTitle" class="app-card-title">Items</h3>
+        <div id="lines" class="app-lines"></div>
+        <button type="button" class="kit-btn" data-action="add-line">Add item</button>
+      </section>
+
+      <section class="kit-card" aria-labelledby="taxTitle">
+        <h3 id="taxTitle" class="app-card-title">Tax</h3>
+        <p class="kit-hint">Add the taxes you charge, such as VAT 20%, GST 5% or a state sales tax. Then tick them on each item.</p>
+        <div id="taxes" class="app-taxes"></div>
+        <button type="button" class="kit-btn kit-btn--sm" data-action="add-tax">Add a tax</button>
+        <div class="kit-grid app-gap">
+          <fieldset class="app-fieldset">
+            <legend class="kit-label">Prices you type</legend>
+            <label class="kit-check"><input type="radio" name="taxMode" value="exclusive" data-field="taxMode"> Don't include tax (tax is added on top)</label>
+            <label class="kit-check"><input type="radio" name="taxMode" value="inclusive" data-field="taxMode"> Already include tax</label>
+          </fieldset>
+          <fieldset class="app-fieldset">
+            <legend class="kit-label">Round tax</legend>
+            <label class="kit-check"><input type="radio" name="rounding" value="document" data-field="rounding"> Once on the total</label>
+            <label class="kit-check"><input type="radio" name="rounding" value="line" data-field="rounding"> On each item</label>
+          </fieldset>
+        </div>
+      </section>
+
+      <section class="kit-card" aria-labelledby="payTitle">
+        <h3 id="payTitle" class="app-card-title">Discount and payment</h3>
+        <div class="kit-grid">
+          <div class="kit-field">
+            <label for="discountValue">Discount on the whole document</label>
+            <div class="app-inline">
+              <input id="discountValue" class="kit-input" type="number" step="any" min="0" inputmode="decimal" data-field="docDiscount.value">
+              <label class="kit-visually-hidden" for="discountType">Discount type</label>
+              <select id="discountType" class="kit-select app-narrow" data-field="docDiscount.type">
+                <option value="percent">%</option>
+                <option value="amount">amount</option>
+              </select>
+            </div>
+          </div>
+          <div class="kit-field"><label for="paid">Already paid (deposit)</label><input id="paid" class="kit-input" type="number" step="any" min="0" inputmode="decimal" data-field="paid"></div>
+        </div>
+      </section>
+
+      <section class="kit-card" aria-labelledby="notesTitle">
+        <h3 id="notesTitle" class="app-card-title">Notes</h3>
+        <div class="kit-grid">
+          <div class="kit-field app-span-2"><label for="paymentInfo">How to pay you</label><textarea id="paymentInfo" class="kit-textarea" data-field="paymentInfo" rows="3"></textarea><span class="kit-hint">Shown on the document. Remembered for next time.</span></div>
+          <div class="kit-field app-span-2"><label for="notes">Note to the client</label><textarea id="notes" class="kit-textarea" data-field="notes" rows="2"></textarea></div>
+          <div class="kit-field app-span-2"><label for="terms">Terms</label><textarea id="terms" class="kit-textarea" data-field="terms" rows="2"></textarea></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- Live preview: this is what prints -->
+    <section class="app-preview" aria-labelledby="preview-title">
+      <h2 id="preview-title" class="kit-section-title kit-no-print">Preview</h2>
+      <p class="kit-hint kit-no-print">To make a PDF, press <strong>Print or save as PDF</strong> and pick "Save as PDF" as the printer.</p>
+      <article id="paper" class="paper" tabindex="-1" aria-label="Document preview"></article>
+    </section>
+  </main>
+
+  <footer class="kit-footer kit-no-print">
+    Part of <strong>Small Business Kit</strong>, free open source tools for small businesses.
+    Your data never leaves this device.
+    <a href="https://github.com/GITHUB_USER/invoice-quote-builder">Source code</a>
+  </footer>
+
+  <div class="kit-toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="src/calc.js"></script>
+  <script src="src/store.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

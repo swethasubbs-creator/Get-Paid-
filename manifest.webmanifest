@@ -1,0 +1,11 @@
+{
+  "name": "Invoice & Quote Builder",
+  "short_name": "Invoices",
+  "description": "Make invoices and quotes in any currency. No sign-up; your data stays in your browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f7f5",
+  "theme_color": "#0f6b5f",
+  "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
