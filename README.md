@@ -5,6 +5,21 @@ No account, no server, no tracking. Everything you type stays on your device.
 
 **[Open Get Paid](https://swethasubbs-creator.github.io/get-paid/)** · Part of [Small Business Kit](https://swethasubbs-creator.github.io/small-business-kit/), a set of free tools for small businesses.
 
+## Who it's for
+
+Freelancers, trades, consultants, cleaners, tutors, small shops and studios: anyone who sends invoices to clients and wants to be paid on time without signing up for accounting software or a monthly plan.
+
+It isn't bookkeeping software. It doesn't do payroll, expenses or bank feeds, and it doesn't take card payments. It makes the invoice, tells you who owes you, and helps you ask.
+
+## Quick start
+
+1. **[Open Get Paid](https://swethasubbs-creator.github.io/get-paid/)** in any modern browser, on your phone or computer.
+2. **Set up your business once:** your name, logo, currency, tax and how clients pay you. You can press **Skip for now** and come back through **Business details**.
+3. **New invoice:** who it's for, what it's for, and how to pay. Clients and items you've used before fill in as you type.
+4. **Preview**, then **Save PDF** (your browser's print dialog makes the file on your device).
+5. **Send:** copy the ready email or open your email app, send it from your own account, then press **Mark as sent**.
+6. When the money arrives, press **Mark as paid**. Until then, the reminders for that invoice show what to send and when.
+
 ## Why this one
 
 Making an invoice is easy, and plenty of free tools do it. The hard part is getting paid on time. In QuickBooks' 2026 small business survey, 59% of owners had invoices more than 30 days overdue, and invoices due on receipt were far less likely to run late than ones on 30-day terms.
@@ -85,6 +100,30 @@ src/kit-ai.js       optional AI (your own key or a local model), shared by Small
 src/app.js          the page itself
 sw.js               offline support
 ```
+
+## Common questions
+
+**Is it really free?** Yes. It's open source under the MIT license. There's no paid tier and no account.
+
+**Where are my invoices kept?** In your browser's local storage on the device you used. They don't sync between devices. To move them, use **Download backup** on one device and **Restore backup** on the other.
+
+**Does it send emails for me?** No. It writes the email; you send it from your own account. That keeps your client list off anyone's server, and replies come straight to you.
+
+**Can I use it in my country?** The math works in any currency, and there are suggested tax rates for a number of countries. Invoice rules differ by country, so check what yours must show.
+
+**What happens if I clear my browser data?** Your documents are deleted. Download a backup now and then.
+
+**Do I need AI?** No. Everything works without it. AI only rewords reminders, only if you turn it on, and never sees names or amounts.
+
+## Roadmap
+
+These are ideas, not promises, and the order may change with feedback from owners who test it:
+
+- Translations, starting with the reminder wording
+- CSV export for your bookkeeper
+- Recurring invoices
+- A payment QR code on the printed page
+- More tax presets, each with a source link
 
 ## Contributing
 
