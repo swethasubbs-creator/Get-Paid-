@@ -3,7 +3,7 @@
 Make clean invoices and quotes in any currency, with your own tax rates, and save them as PDF.
 No account, no server, no tracking. Everything you type stays in your own browser.
 
-**[Open the app](https://GITHUB_USER.github.io/invoice-quote-builder/)** · Part of [Small Business Kit](https://github.com/GITHUB_USER), a set of free tools for small businesses.
+**[Open the app](https://swethasubbs-creator.github.io/invoice-quote-builder/)** · Part of [Small Business Kit](https://github.com/Swethasubbs-creator), a set of free tools for small businesses.
 
 ## What it does
 
@@ -41,7 +41,7 @@ This tool does the arithmetic. It doesn't know your local tax rules, so check ra
 No build step. Any static file server works:
 
 ```sh
-git clone https://github.com/GITHUB_USER/invoice-quote-builder.git
+git clone https://github.com/Swethasubbs-creator/invoice-quote-builder.git
 cd invoice-quote-builder
 npx serve .            # or: python3 -m http.server 8080
 ```
