@@ -81,5 +81,5 @@ test('backup round trip merges by id', () => {
 test('restoring something that is not a backup gives a clear message', () => {
   const st = S.load(memory(), 'en');
   assert.throws(() => S.importJSON('nope', st, 'en'), /not valid JSON/);
-  assert.throws(() => S.importJSON('{"documents":[]}', st, 'en'), /not an Invoice & Quote Builder backup/);
+  assert.throws(() => S.importJSON('{"documents":[]}', st, 'en'), /not a Get Paid backup/);
 });

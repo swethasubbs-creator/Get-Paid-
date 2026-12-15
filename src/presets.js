@@ -1,5 +1,5 @@
 /*
- * Invoice & Quote Builder — common tax presets by country or region.
+ * Get Paid — common tax presets by country or region.
  * Rates are the commonly published standard rates as of 2025. They change,
  * and many businesses charge a different or reduced rate, so the app always
  * lets people edit them and tells them to check with their tax office.

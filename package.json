@@ -1,13 +1,13 @@
 {
-  "name": "invoice-quote-builder",
-  "version": "1.0.0",
-  "description": "Free invoice and quote maker for small businesses anywhere. Any currency, your own tax rates, no sign-up, works offline.",
+  "name": "get-paid",
+  "version": "2.0.0",
+  "description": "Free invoices and late payment reminders for small businesses anywhere. Any currency, your own tax rates, no sign-up, works offline.",
   "private": true,
   "license": "MIT",
   "author": "Swetha Subramanian",
   "scripts": {
     "start": "npx --yes serve -l 8080 .",
-    "test": "node --test tests/calc.test.cjs tests/store.test.cjs tests/helpers.test.cjs tests/ui.test.cjs"
+    "test": "node --test tests/calc.test.cjs tests/store.test.cjs tests/helpers.test.cjs tests/reminders.test.cjs tests/kit-ai.test.cjs tests/ui.test.cjs"
   },
   "devDependencies": {
     "jsdom": "^25.0.1"

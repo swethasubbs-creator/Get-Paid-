@@ -14,8 +14,8 @@ Thanks for helping. This tool is used by people running real businesses, so the 
 ## Getting set up
 
 ```sh
-git clone https://github.com/Swethasubbs-creator/invoice-quote-builder.git
-cd invoice-quote-builder
+git clone https://github.com/Swethasubbs-creator/get-paid.git
+cd get-paid
 npm install
 npm test
 npx serve .

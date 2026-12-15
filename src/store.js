@@ -1,5 +1,5 @@
 /*
- * Invoice & Quote Builder — saving, loading, backup and restore.
+ * Get Paid (formerly Invoice & Quote Builder) — saving, loading, backup and restore.
  * Everything is kept in this browser's localStorage. Nothing is sent anywhere.
  * Part of Small Business Kit. MIT License.
  */
@@ -10,7 +10,9 @@
   'use strict';
 
   const KEY = 'sbk.invoice-quote-builder.v1';
-  const APP = 'invoice-quote-builder';
+  // The storage key keeps its first name so invoices saved before the rename still load.
+  const APP = 'get-paid';
+  const APPS = ['get-paid', 'invoice-quote-builder'];
   const VERSION = 1;
 
   const EURO = 'AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK'.split(' ');
@@ -110,6 +112,12 @@
       terms: str(d.terms, 4000),
       paymentInfo: str(d.paymentInfo, 2000),
       convertedFrom: str(d.convertedFrom, 40),
+      // Reminders the owner marked as sent: [{ stage, date }].
+      reminders: Array.isArray(d.reminders)
+        ? d.reminders.slice(0, 20).filter((r) => r && typeof r === 'object').map((r) => ({ stage: str(r.stage, 20), date: date(r.date) })).filter((r) => r.stage)
+        : [],
+      sentDate: date(d.sentDate),
+      paidDate: date(d.paidDate),
       createdAt: str(d.createdAt, 40) || new Date().toISOString(),
       updatedAt: str(d.updatedAt, 40) || new Date().toISOString(),
     };
@@ -124,7 +132,8 @@
       taxes: [],
       taxMode: 'exclusive',
       rounding: 'document',
-      termsDays: '30',
+      // Due on receipt: invoices asking for payment on receipt are paid late far less often.
+      termsDays: '0',
       quoteValidDays: '30',
       invoicePrefix: 'INV-',
       quotePrefix: 'Q-',
@@ -284,8 +293,8 @@
   function importJSON(text, state, locale) {
     let data;
     try { data = JSON.parse(text); } catch (_) { throw new Error('That file is not valid JSON.'); }
-    if (!data || data.app !== APP || !Array.isArray(data.documents)) {
-      throw new Error('That file is not an Invoice & Quote Builder backup.');
+    if (!data || !APPS.includes(data.app) || !Array.isArray(data.documents)) {
+      throw new Error('That file is not a Get Paid backup.');
     }
     const incoming = data.documents.map(sanitizeDoc);
     const byId = new Map(state.documents.map((d) => [d.id, d]));

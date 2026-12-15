@@ -1,15 +1,20 @@
 /* Offline support: keep a copy of the app so it opens without a connection.
  * Bump VERSION whenever a file below changes. Part of Small Business Kit. MIT License. */
-const VERSION = 'iqb-v1.0.0';
+const VERSION = 'get-paid-v2.0.0';
 const FILES = [
   './',
   './index.html',
   './assets/kit.css',
   './assets/app.css',
   './assets/icon.svg',
+  './assets/icon-192.png',
+  './assets/icon-512.png',
   './manifest.webmanifest',
   './src/calc.js',
   './src/store.js',
+  './src/presets.js',
+  './src/reminders.js',
+  './src/kit-ai.js',
   './src/app.js',
 ];
 
@@ -28,6 +33,7 @@ self.addEventListener('activate', (event) => {
 // Network first, so updates show up straight away; the cache covers offline use.
 self.addEventListener('fetch', (event) => {
   const req = event.request;
+  // Only this site's own files. AI requests go straight to the network and are never stored.
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   event.respondWith(
     fetch(req)

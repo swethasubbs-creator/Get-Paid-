@@ -1,11 +1,38 @@
 {
-  "name": "Invoice & Quote Builder",
-  "short_name": "Invoices",
-  "description": "Make invoices and quotes in any currency. No sign-up; your data stays in your browser.",
+  "name": "Get Paid",
+  "short_name": "Get Paid",
+  "description": "Free invoices and late payment reminders for small businesses. No sign-up; your data stays on your device.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f7f7f5",
   "theme_color": "#0f6b5f",
-  "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+  "categories": [
+    "business",
+    "finance",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
 }

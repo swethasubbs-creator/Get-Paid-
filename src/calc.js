@@ -1,5 +1,5 @@
 /*
- * Invoice & Quote Builder — core math.
+ * Get Paid — core math.
  * Part of Small Business Kit. MIT License.
  *
  * All money is handled as whole numbers of the currency's minor unit

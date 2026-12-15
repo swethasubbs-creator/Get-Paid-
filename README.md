@@ -1,54 +1,66 @@
-# Invoice & Quote Builder
+# Get Paid
 
-Make clean invoices and quotes in any currency, with your own tax rates, and save them as PDF.
-No account, no server, no tracking. Everything you type stays in your own browser.
+Free invoices and late payment reminders for small businesses, in any currency.
+No account, no server, no tracking. Everything you type stays on your device.
 
-**[Open the app](https://swethasubbs-creator.github.io/invoice-quote-builder/)** · Part of [Small Business Kit](https://github.com/Swethasubbs-creator), a set of free tools for small businesses.
+**[Open Get Paid](https://swethasubbs-creator.github.io/get-paid/)** · Part of [Small Business Kit](https://swethasubbs-creator.github.io/small-business-kit/), a set of free tools for small businesses.
+
+## Why this one
+
+Making an invoice is easy, and plenty of free tools do it. The hard part is getting paid on time. In QuickBooks' 2026 small business survey, 59% of owners had invoices more than 30 days overdue, and invoices due on receipt were far less likely to run late than ones on 30-day terms.
+
+So Get Paid is built around what happens after you send:
+
+- **Due on receipt by default.** You can still pick 7, 14, 30 or 60 days.
+- **What you're owed, at a glance.** Unpaid and overdue totals, and a list of who to chase, most overdue first.
+- **A reminder schedule.** Friendly before it's due, a polite nudge at one week, firm at two weeks, a final reminder at 30 days. Each one is ready to send with the right amount, invoice number and how to pay.
+- **You send everything yourself.** Get Paid never emails anyone. It gives you the PDF and a ready email to send from your own account, and you mark it as sent.
 
 ## What it does
 
-- **Invoices and quotes.** Number them automatically (`INV-0001`, `Q-0001`), track status, and turn an accepted quote into an invoice with one click.
-- **Any currency.** Every ISO currency, with the right decimals (yen has none, dinar has three) and the number style your clients expect.
-- **Your taxes, not ours.** Add the taxes you charge (VAT, GST, HST, sales tax, two at once, or one charged on top of another), tick which items they apply to, and choose whether your prices already include tax.
-- **Discounts and deposits.** Per item or on the whole document. Deposits show a balance due.
-- **PDF without an upload.** Uses your browser's print dialog, so the PDF is made on your device.
-- **Works offline.** After the first visit it opens without a connection. You can also download the folder and open `index.html`.
-- **Backup and restore.** One JSON file with all your documents, so you can move to another computer.
+- **Set up once.** Your business name, logo, currency, tax rates and how you get paid fill in on every invoice.
+- **Three steps.** Who it's for, what it's for, how to get paid. Everything else is under "More options".
+- **Remembers clients and items.** Start typing a client's name and their email and address fill in. Items fill in the price you used last.
+- **Common tax rates, one tap.** Suggested rates for your country (VAT, GST, HST, sales tax), or your own. Two taxes at once, or one charged on top of another.
+- **Any currency,** with the right decimals (yen has none, dinar has three) and the number style your clients expect.
+- **Quotes too.** Turn an accepted quote into an invoice with one click.
+- **PDF without an upload.** Your browser's print dialog makes the PDF on your device.
+- **Phone first.** Big buttons, a bottom bar for Preview and Send, and it installs like an app.
+- **Works offline.** After the first visit it opens without a connection.
+- **Backup and restore.** One file with all your documents.
+
+## Optional AI help with reminder wording
+
+Off unless you turn it on, under **Business details > AI help**. Then a **Reword with AI** button appears on reminders, and you can tell it things like "they're a regular, keep it warm".
+
+- **Your own key:** a Claude API key from your own Anthropic account. It's kept for this visit only unless you tick "Remember on this device".
+- **A model on your own computer:** [Ollama](https://ollama.com), so nothing leaves your machine.
+
+Before anything goes to the AI, your client's name, your business name, the amount, the invoice number and your payment details are swapped for placeholders like `[CLIENT]` and `[AMOUNT]`, then put back on your device. You read and edit the result before you send it.
 
 ## Your data
 
-Documents, your business details and your logo are saved in this browser's local storage. Nothing is sent anywhere: the page blocks network requests with a Content Security Policy, and there are no analytics.
+Documents, your business details and your logo are saved in this browser's local storage. The page's Content Security Policy blocks every network request except the two AI options above, and those only run when you turn AI on and press the button. There are no analytics. Clearing your browser data deletes your documents, so use **Download backup** now and then.
 
-That also means clearing your browser data deletes your documents. Use **Download backup** now and then.
+Already used the Invoice & Quote Builder? Get Paid is the same tool, renamed and grown up. Your saved invoices load as they were, and old backups restore.
 
 ## The money math
 
-Money is never stored as a floating point number. Every amount is a whole number of the currency's smallest unit, worked out with exact integer arithmetic, so `3 × 0.10` is always `0.30`.
+Every amount is a whole number of the currency's smallest unit, worked out with exact integer arithmetic, so `3 × 0.10` is always `0.30`. Discounts on the whole document are spread across items so tax is charged on what the client pays; tax is rounded once on the total by default, or per item if your tax office asks; tax-inclusive prices keep the total you typed. It's all in [`src/calc.js`](src/calc.js), with tests.
 
-- Item amount = quantity × unit price, minus the item discount.
-- A discount on the whole document is spread across items in proportion to their amounts, so tax is charged on what the client actually pays. The pieces always add up to the exact discount.
-- Tax is rounded once on the total by default, or on each item if your tax office asks for that.
-- A tax marked **Charge on top of other taxes** is worked out on the price plus the other taxes on that item.
-- With **prices already include tax**, the total stays exactly what you typed, and the tax inside it is shown underneath.
-- Rounding is half away from zero (2.345 becomes 2.35).
-
-All of this lives in [`src/calc.js`](src/calc.js) and is covered by tests.
-
-This tool does the arithmetic. It doesn't know your local tax rules, so check rates and invoice requirements with your tax office or accountant.
+Get Paid does the arithmetic. It doesn't know your local tax rules, so check rates and invoice requirements with your tax office or accountant. Reminder wording is a starting point, not legal advice.
 
 ## Run it yourself
 
 No build step. Any static file server works:
 
 ```sh
-git clone https://github.com/Swethasubbs-creator/invoice-quote-builder.git
-cd invoice-quote-builder
+git clone https://github.com/Swethasubbs-creator/get-paid.git
+cd get-paid
 npx serve .            # or: python3 -m http.server 8080
 ```
 
-Or double-click `index.html`. (Offline caching only switches on when it's served over http or https.)
-
-To publish your own copy, fork the repo and turn on GitHub Pages with **Settings > Pages > Source: GitHub Actions**. The included workflow does the rest.
+To publish your own copy, fork the repo and turn on GitHub Pages with **Settings > Pages > Source: GitHub Actions**.
 
 ## Tests
 
@@ -57,32 +69,32 @@ npm install   # only needed for the in-browser tests
 npm test
 ```
 
-`tests/calc.test.cjs` covers the money math (currencies with 0, 2 and 3 decimals, stacked and compound taxes, tax-inclusive prices, both rounding modes, discount splitting). `tests/store.test.cjs` covers saving and backups. `tests/ui.test.cjs` drives the real page in a simulated browser.
+The tests cover the money math, saving and backups, remembered clients and items, the reminder schedule and its wording (including that the AI never sees names or amounts), the AI settings, and the real page driven in a simulated browser.
 
 ## Project layout
 
 ```
 index.html          the page
-assets/kit.css      Small Business Kit design tokens and components (shared by every tool)
+assets/kit.css      Small Business Kit design tokens (shared by every tool)
 assets/app.css      this tool's layout and the printable page
-src/calc.js         money math, no browser needed
-src/store.js        saving, loading, backup and restore
-src/app.js          the editor and live preview
+src/calc.js         money math
+src/store.js        saving, backups, remembered clients and items, what's owed
+src/presets.js      common tax rates by country
+src/reminders.js    the reminder schedule and its wording
+src/kit-ai.js       optional AI (your own key or a local model), shared by Small Business Kit tools
+src/app.js          the page itself
 sw.js               offline support
 ```
 
 ## Contributing
 
-Ideas, bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Ideas, bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Good first issues:
 
-Good first issues, if you'd like to help:
-
-1. **Translate the interface.** Move the visible text into a small strings file and add a second language.
-2. **Banker's rounding.** Some countries round half to even. Add it as an option in `calc.js` with tests.
-3. **More invoice styles.** A second print layout (for example a compact one with the logo on the right).
-4. **CSV export.** A list of all invoices with number, client, date, total, paid and status, for your bookkeeper.
-5. **Recurring invoices.** "Make next month's invoice" from an existing one.
-6. **QR code for payment.** Optional QR with payment details on the printed page, made in the browser.
+1. **Translate the interface,** starting with the reminder wording.
+2. **More tax presets,** with a source link for each rate.
+3. **CSV export** of all invoices for your bookkeeper.
+4. **Recurring invoices:** "make next month's invoice" from an existing one.
+5. **A payment QR code** on the printed page, made in the browser.
 
 ## License
 
