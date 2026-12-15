@@ -493,8 +493,15 @@
     const box = $('#taxPick');
     if (doc.taxes.length) {
       const names = doc.taxes.map((t) => `${t.name || 'Tax'} ${t.rate || 0}%`).join(' + ');
+      const noTaxNumber = !String((doc.from && doc.from.taxId) || (state.settings.business || {}).taxId || '').trim();
       box.replaceChildren(h('p', { class: 'kit-hint' }, `Tax: ${names}. `,
-        h('button', { type: 'button', class: 'kit-btn kit-btn--sm kit-btn--ghost', 'data-action': 'edit-taxes', text: 'Change tax' })));
+        h('button', { type: 'button', class: 'kit-btn kit-btn--sm kit-btn--ghost', 'data-action': 'edit-taxes', text: 'Change tax' })),
+      // Many places expect your tax registration number on an invoice that
+      // charges tax, and business clients need it to claim the tax back.
+      noTaxNumber && doc.type === 'invoice'
+        ? h('p', { class: 'kit-hint', id: 'taxIdTip' }, 'If you charge tax, your tax registration number usually needs to be on the invoice. ',
+          h('button', { type: 'button', class: 'kit-btn kit-btn--sm kit-btn--ghost', 'data-action': 'open-setup', text: 'Add it in Business details' }))
+        : '');
       return;
     }
     const presets = P.forRegion(state.settings.region);

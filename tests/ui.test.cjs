@@ -336,3 +336,18 @@ test('an owner with many invoices can find one by number', { skip: SKIP }, async
   assert.doesNotMatch(text($('#docList')), /INV-0001/);
   assert.match(text($('#docList')), /INV-0002/);
 });
+
+test('bakery: charging tax with no tax number shows a tip, and it goes once the number is added', { skip: SKIP }, async () => {
+  const { $, $$, set, text } = await openPage(savedWith([], { region: 'CA' }));
+  assert.equal($('#taxIdTip'), null, 'no tip before any tax is charged');
+  $$('#taxPick [data-preset]').find((b) => /13%/.test(b.textContent)).click();
+  assert.ok($('#taxIdTip'), 'the tip shows once tax is charged');
+  assert.doesNotMatch(text($('#taxPick')), /null/);
+  $('#taxIdTip [data-action="open-setup"]').click();
+  assert.equal($('#setup').hidden, false, 'the tip opens business details');
+  set($('#setupTaxId'), '123456789 RT0001');
+  $('#setupSave').click();
+  assert.equal($('#setup').hidden, true, 'business details close after saving');
+  assert.equal($('#taxIdTip'), null, 'the tip goes once the number is saved');
+  assert.match(text($('#paper')), /123456789 RT0001/);
+});

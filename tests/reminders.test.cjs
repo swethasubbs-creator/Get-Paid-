@@ -34,10 +34,18 @@ test('a sent reminder covers the earlier stages and the next waits for its day',
   assert.equal(R.next(doc, '2026-12-14', 100).id, 'late14');
 });
 
-test('due on receipt skips the "before it is due" reminder', () => {
-  const rows = R.plan(inv({ issueDate: '2026-11-30' }), '2026-11-30', 100);
+test('due on receipt skips the "before" and "on the day" reminders; the first is a week late', () => {
+  const doc = inv({ issueDate: '2026-11-30' });
+  const rows = R.plan(doc, '2026-11-30', 100);
   assert.ok(!rows.some((r) => r.id === 'before'));
-  assert.equal(R.next(inv({ issueDate: '2026-11-30' }), '2026-11-30', 100).id, 'due');
+  assert.ok(!rows.some((r) => r.id === 'due'), 'no reminder on the day the invoice went out');
+  assert.equal(R.next(doc, '2026-11-30', 100), null);
+  assert.equal(R.next(doc, '2026-12-07', 100).id, 'late7');
+});
+
+test('short terms still get an "on the due date" reminder', () => {
+  const doc = inv({ issueDate: '2026-11-27' });
+  assert.equal(R.next(doc, '2026-11-30', 100).id, 'due');
 });
 
 test('the chase list puts the most overdue first, then the biggest', () => {

@@ -54,6 +54,9 @@
     const onReceipt = doc.issueDate && daysLate(doc.issueDate, doc.dueDate) <= 3;
     const rows = STAGES
       .filter((s) => !(s.id === 'before' && onReceipt))
+      // Due the day it was sent: the invoice email already said so, so the
+      // first reminder waits until it's a week late.
+      .filter((s) => !(s.id === 'due' && doc.issueDate && doc.issueDate === doc.dueDate))
       .map((s) => ({ ...s, date: addDays(doc.dueDate, s.offset), state: sent.has(s.id) ? 'sent' : 'upcoming', sentOn: sent.get(s.id) || '' }));
     // Of the stages whose day has come and that weren't sent, only the latest is due.
     let dueIndex = -1;
