@@ -24,10 +24,20 @@
   };
   EURO.forEach((r) => { REGION_CURRENCY[r] = 'EUR'; });
 
+  /** Region code from a locale like "en-CA" ("" if the locale has none). */
+  function regionOf(locale) {
+    const m = /[-_]([A-Za-z]{2})\b/.exec(String(locale || ''));
+    return m ? m[1].toUpperCase() : '';
+  }
+
   /** Best guess at a currency from a locale like "en-CA" or "fr-FR". */
   function guessCurrency(locale) {
-    const m = /[-_]([A-Za-z]{2})\b/.exec(String(locale || ''));
-    return (m && REGION_CURRENCY[m[1].toUpperCase()]) || 'USD';
+    return REGION_CURRENCY[regionOf(locale)] || 'USD';
+  }
+
+  /** Currency usually used in a region, or "" if not known. */
+  function currencyForRegion(region) {
+    return REGION_CURRENCY[String(region || '').toUpperCase()] || '';
   }
 
   const str = (v, max = 2000) => (typeof v === 'string' ? v.slice(0, max) : (typeof v === 'number' && Number.isFinite(v) ? String(v) : ''));
@@ -121,6 +131,9 @@
       notes: 'Thank you for your business.',
       terms: '',
       paymentInfo: '',
+      region: regionOf(locale),
+      setupDone: false,
+      showCredit: true,
     };
   }
 
@@ -142,7 +155,86 @@
       notes: typeof s.notes === 'string' ? str(s.notes, 4000) : base.notes,
       terms: str(s.terms, 4000),
       paymentInfo: str(s.paymentInfo, 2000),
+      region: /^[A-Za-z]{2}$/.test(str(s.region, 2)) ? s.region.toUpperCase() : base.region,
+      // People who used the first version already have their details saved.
+      setupDone: typeof s.setupDone === 'boolean' ? s.setupDone : !!(s.business && s.business.name),
+      showCredit: typeof s.showCredit === 'boolean' ? s.showCredit : true,
     };
+  }
+
+  // ---------------------------------------------------------------- remembered clients and items
+
+  const norm = (x) => String(x || '').trim().toLowerCase();
+  const newestFirst = (docs) => docs.slice().sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+
+  /** Clients from past documents, newest details first, one per name. */
+  function knownClients(documents, excludeId) {
+    const seen = new Map();
+    newestFirst(documents).forEach((d) => {
+      if (d.id === excludeId) return;
+      const key = norm(d.client && d.client.name);
+      if (key && !seen.has(key)) seen.set(key, { ...d.client });
+    });
+    return Array.from(seen.values()).sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  /** Items from past documents: description and the price last used. */
+  function knownItems(documents, excludeId) {
+    const seen = new Map();
+    newestFirst(documents).forEach((d) => {
+      if (d.id === excludeId) return;
+      d.lines.forEach((l) => {
+        const key = norm(l.description);
+        if (key && !seen.has(key)) seen.set(key, { description: l.description.trim(), price: l.price });
+      });
+    });
+    return Array.from(seen.values()).sort((a, b) => a.description.localeCompare(b.description));
+  }
+
+  function findByName(list, field, value) {
+    const key = norm(value);
+    return key ? list.find((x) => norm(x[field]) === key) || null : null;
+  }
+
+  /**
+   * What clients owe: invoices marked sent with a balance left, grouped by
+   * currency because amounts in different currencies can't be added up.
+   */
+  function owed(documents, totalsFn, todayIso) {
+    const groups = new Map();
+    documents.forEach((d) => {
+      if (d.type !== 'invoice' || d.status !== 'sent') return;
+      const t = totalsFn(d);
+      if (!(t.balance > 0)) return;
+      const g = groups.get(d.currency) || { currency: d.currency, unpaid: 0, unpaidCount: 0, overdue: 0, overdueCount: 0 };
+      g.unpaid += t.balance;
+      g.unpaidCount++;
+      if (d.dueDate && d.dueDate < todayIso) { g.overdue += t.balance; g.overdueCount++; }
+      groups.set(d.currency, g);
+    });
+    return Array.from(groups.values()).sort((a, b) => b.unpaidCount - a.unpaidCount || a.currency.localeCompare(b.currency));
+  }
+
+  /** A ready-to-send email for a document. fmtMoney and fmtDate format values. */
+  function emailFor(d, t, fmtMoney, fmtDate) {
+    const quote = d.type === 'quote';
+    const kind = quote ? 'quote' : 'invoice';
+    const from = d.from.name || '';
+    const first = (d.client.name || '').trim();
+    const subject = `${quote ? 'Quote' : 'Invoice'} ${d.number}${from ? ` from ${from}` : ''}`;
+    const lines = [first ? `Hi ${first},` : 'Hi,', ''];
+    if (quote) {
+      lines.push(`Please find attached quote ${d.number} for ${fmtMoney(t.total)}.`);
+      if (d.dueDate) lines.push(`It's valid until ${fmtDate(d.dueDate)}.`);
+      lines.push('', 'Let me know if you have any questions or would like to go ahead.');
+    } else {
+      lines.push(`Please find attached invoice ${d.number} for ${fmtMoney(t.balance)}.`);
+      if (d.dueDate) lines.push(`It's due on ${fmtDate(d.dueDate)}.`);
+      if (d.paymentInfo) lines.push('', 'How to pay:', d.paymentInfo);
+      lines.push('', 'Thank you for your business.');
+    }
+    lines.push('', from ? `Best regards,\n${from}` : 'Best regards');
+    return { subject, body: lines.join('\n'), kind };
   }
 
   function sanitizeState(data, locale) {
@@ -221,6 +313,13 @@
     INVOICE_STATUS,
     QUOTE_STATUS,
     guessCurrency,
+    regionOf,
+    currencyForRegion,
+    knownClients,
+    knownItems,
+    findByName,
+    owed,
+    emailFor,
     newId: id,
     defaultSettings,
     sanitizeDoc,
