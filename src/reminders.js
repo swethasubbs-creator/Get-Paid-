@@ -85,12 +85,19 @@
       .sort((a, b) => b.late - a.late || b.balance - a.balance);
   }
 
+  // Words that mark a business rather than a person, so "Riverside Cafe"
+  // gets "Hi Riverside Cafe," and not "Hi Riverside,".
+  const BUSINESS_WORDS = /\b(inc|ltd|llc|llp|plc|corp|co|company|limited|gmbh|pty|group|studio|services?|cafe|café|coffee|bakery|restaurant|bistro|bar|pub|kitchen|catering|deli|shop|store|market|salon|spa|barber|gym|fitness|clinic|dental|pharmacy|plumbing|electric|construction|contracting|builders|roofing|landscaping|cleaning|consulting|agency|partners|associates|solutions|design|media|marketing|realty|properties|school|academy|church|foundation|society|association|club|hotel|inn|farm|farms|garage|auto|motors|trust|bank|centre|center|office|department|team|the)\b/i;
+
   const firstName = (name) => {
-    const n = String(name || '').trim();
+    const n = String(name || '').trim().replace(/\s+/g, ' ');
     // A company name reads better whole; a person's name uses the first word.
     if (!n) return '';
-    if (/\b(inc|ltd|llc|llp|corp|co|company|limited|gmbh|group|studio|services)\b\.?$/i.test(n)) return n;
-    return n.split(/\s+/)[0];
+    const words = n.split(' ');
+    if (words.length === 1 || words.length > 3) return n;
+    if (BUSINESS_WORDS.test(n) || /[0-9&@/]/.test(n)) return n;
+    if (/^(mr|mrs|ms|miss|mx|dr|prof)\.?$/i.test(words[0])) return n;
+    return words[0];
   };
 
   /**

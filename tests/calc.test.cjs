@@ -174,3 +174,20 @@ test('nextNumber continues the sequence', () => {
   assert.equal(C.nextNumber('Q-', ['Q-99999']), 'Q-100000');
   assert.equal(C.nextNumber('INV-', ['INV-2026-01']), 'INV-0001');
 });
+
+test('normalizeAmount reads amounts the way owners type them', () => {
+  const N = C.normalizeAmount;
+  assert.equal(N('1,200'), '1200');
+  assert.equal(N('$1,200.50'), '1200.50');
+  assert.equal(N('CA$ 1,200'), '1200');
+  assert.equal(N('1 200,50'), '1200.50');
+  assert.equal(N('1.200,50'), '1200.50');
+  assert.equal(N('12,5'), '12.5');
+  assert.equal(N('1,000,000'), '1000000');
+  assert.equal(N('12.345'), '12.345', 'a single dot is always the decimal point');
+  assert.equal(N('-15'), '-15');
+  assert.equal(N(''), '');
+  assert.equal(N('   '), '');
+  assert.equal(N('abc'), null);
+  assert.equal(N('1,2,3'), null);
+});

@@ -1,10 +1,15 @@
 /*
- * Small Business Kit — shared design tokens and components  v1.0.0
+ * Small Business Kit — shared design tokens and components  v1.0.1
  * Every tool in the kit ships its own copy of this file, so each repo
  * stays self-contained and works offline. Change it in one place
  * (the kit template) and copy it across, bumping the version above.
  * MIT License.
  */
+
+/* Anything marked hidden stays hidden, even when a class gives it a
+   display value. Without this, panels and buttons meant to be hidden
+   show up in real browsers. */
+[hidden] { display: none !important; }
 
 :root {
   color-scheme: light dark;

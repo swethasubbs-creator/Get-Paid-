@@ -225,11 +225,19 @@
   }
 
   /** A ready-to-send email for a document. fmtMoney and fmtDate format values. */
+  // Same rule as the reminders: a person's first name, a business's whole name.
+  // Uses the reminders module when it's loaded, so the two always agree.
+  function greetName(name) {
+    const R = (typeof globalThis !== 'undefined' && globalThis.GetPaidReminders) || null;
+    if (R && R.firstName) return R.firstName(name);
+    try { return require('./reminders.js').firstName(name); } catch (_) { return name; }
+  }
+
   function emailFor(d, t, fmtMoney, fmtDate) {
     const quote = d.type === 'quote';
     const kind = quote ? 'quote' : 'invoice';
     const from = d.from.name || '';
-    const first = (d.client.name || '').trim();
+    const first = greetName((d.client.name || '').trim());
     const subject = `${quote ? 'Quote' : 'Invoice'} ${d.number}${from ? ` from ${from}` : ''}`;
     const lines = [first ? `Hi ${first},` : 'Hi,', ''];
     if (quote) {
@@ -238,7 +246,8 @@
       lines.push('', 'Let me know if you have any questions or would like to go ahead.');
     } else {
       lines.push(`Please find attached invoice ${d.number} for ${fmtMoney(t.balance)}.`);
-      if (d.dueDate) lines.push(`It's due on ${fmtDate(d.dueDate)}.`);
+      if (d.dueDate && d.dueDate === d.issueDate) lines.push("It's due on receipt.");
+      else if (d.dueDate) lines.push(`It's due on ${fmtDate(d.dueDate)}.`);
       if (d.paymentInfo) lines.push('', 'How to pay:', d.paymentInfo);
       lines.push('', 'Thank you for your business.');
     }

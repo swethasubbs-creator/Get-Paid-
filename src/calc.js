@@ -72,6 +72,53 @@
     return { v, s };
   }
 
+  /**
+   * Turn an amount the way people type it ("1,200", "$1,200.50",
+   * "1 200,50", "1.200,50", "12,5") into a plain decimal string
+   * ("1200", "1200.50", "1200.50", "1200.50", "12.5"). Returns '' for
+   * empty input and null when it can't be read as a number.
+   * A single comma followed by exactly three digits is read as a thousands
+   * separator, because prices like "1,200" are far more common than "1.2"
+   * written that way. A single dot is always the decimal point.
+   */
+  function normalizeAmount(input) {
+    if (input === null || input === undefined) return '';
+    let str = String(input).replace(/[\s\u00a0\u202f']/g, '');
+    // Drop currency signs and codes around the number.
+    if (str === '') return '';
+    str = str.replace(/^[^\d.,+-]+/, '').replace(/[^\d.,]+$/, '');
+    if (str === '') return null;
+    let sign = '';
+    if (/^[+-]/.test(str)) { sign = str[0] === '-' ? '-' : ''; str = str.slice(1); }
+    if (!/^[\d.,]+$/.test(str)) return null;
+    const lastComma = str.lastIndexOf(',');
+    const lastDot = str.lastIndexOf('.');
+    let out;
+    if (lastComma >= 0 && lastDot >= 0) {
+      const decSep = lastComma > lastDot ? ',' : '.';
+      const thouSep = decSep === ',' ? '.' : ',';
+      const parts = str.split(decSep);
+      if (parts.length !== 2) return null;
+      out = `${parts[0].split(thouSep).join('')}.${parts[1]}`;
+      if (parts[1].includes(thouSep)) return null;
+    } else if (lastComma >= 0 || lastDot >= 0) {
+      const sep = lastComma >= 0 ? ',' : '.';
+      const parts = str.split(sep);
+      const groupsOfThree = parts.length > 1 && parts.slice(1).every((g) => g.length === 3) && parts[0].length > 0;
+      if (parts.length > 2) {
+        if (!groupsOfThree) return null;
+        out = parts.join('');
+      } else if (sep === ',' && groupsOfThree && parts[0] !== '0') {
+        out = parts.join('');
+      } else {
+        out = `${parts[0]}.${parts[1]}`;
+      }
+    } else {
+      out = str;
+    }
+    return parseDecimal(sign + out) ? sign + out : null;
+  }
+
   const ZERO = { v: 0n, s: 0 };
   const dec = (x, maxDecimals) => parseDecimal(x, maxDecimals) || ZERO;
 
@@ -334,6 +381,7 @@
 
   return {
     parseDecimal,
+    normalizeAmount,
     divRound,
     minorDigits,
     isValidCurrency,

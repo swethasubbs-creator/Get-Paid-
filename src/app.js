@@ -295,7 +295,7 @@
       else if (el.tagName === 'SELECT') {
         if (el.id === 'currency') ensureCurrencyOption(value);
         el.value = value == null ? '' : value;
-      } else el.value = value == null ? '' : value;
+      } else if (el !== document.activeElement) el.value = value == null ? '' : value;
     });
     fillStatusOptions();
     const quote = doc.type === 'quote';
@@ -341,7 +341,7 @@
   function onFieldInput(el) {
     if (el.type === 'radio' && !el.checked) return;
     const field = el.dataset.field;
-    const value = el.value;
+    const value = AMOUNT_DOC_FIELDS.includes(field) ? readAmount(el) : el.value;
     if (field === 'type') {
       changeType(value);
     } else {
@@ -359,6 +359,32 @@
   }
 
   // ---------------------------------------------------------------- items
+
+  // Amount boxes are plain text with a number keypad, so "1,200" or
+  // "$45.50" is read the way the owner meant it. A number box would drop
+  // the comma or the whole value without a word.
+  const AMOUNT_ATTRS = { type: 'text', inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false' };
+  const AMOUNT_LINE_FIELDS = ['qty', 'price', 'discountPct'];
+  const AMOUNT_DOC_FIELDS = ['paid', 'docDiscount.value'];
+
+  /** Read an amount box. Marks it when it can't be read. */
+  function readAmount(el) {
+    const norm = C.normalizeAmount(el.value);
+    if (norm === null) {
+      el.setAttribute('aria-invalid', 'true');
+      el.title = 'Use numbers only, for example 1200 or 1,200.50';
+      return '';
+    }
+    el.removeAttribute('aria-invalid');
+    el.removeAttribute('title');
+    return norm;
+  }
+
+  /** When the owner leaves an amount box, show the number as it was read. */
+  function tidyAmount(el) {
+    const norm = C.normalizeAmount(el.value);
+    if (norm !== null && norm !== el.value) el.value = norm;
+  }
 
   function lineRow(line, index) {
     const n = index + 1;
@@ -381,9 +407,9 @@
       h('div', { class: 'kit-field app-line-desc' },
         h('label', { for: fid('description'), text: doc.lines.length > 1 ? `Item ${n}` : 'Item' }),
         h('input', { id: fid('description'), class: 'kit-input', list: 'itemList', autocomplete: 'off', 'data-line': line.id, 'data-line-field': 'description', value: line.description, placeholder: 'What you sold or did' })),
-      input('qty', 'Quantity', { type: 'number', step: 'any', inputmode: 'decimal' }),
-      input('price', 'Price each', { type: 'number', step: 'any', inputmode: 'decimal' }),
-      input('disc', 'Discount %', { type: 'number', step: 'any', min: 0, max: 100, inputmode: 'decimal' }),
+      input('qty', 'Quantity', AMOUNT_ATTRS),
+      input('price', 'Price each', AMOUNT_ATTRS),
+      input('disc', 'Discount %', AMOUNT_ATTRS),
       h('output', { class: 'app-line-amount', id: `amount-${line.id}`, 'aria-label': `Item ${n} amount` }),
       taxBox ? h('div', { class: 'app-line-tax' }, taxBox) : null,
       doc.lines.length > 1
@@ -424,6 +450,8 @@
     if (el.dataset.lineTax) {
       const id = el.dataset.lineTax;
       line.taxIds = el.checked ? Array.from(new Set([...line.taxIds, id])) : line.taxIds.filter((x) => x !== id);
+    } else if (AMOUNT_LINE_FIELDS.includes(el.dataset.lineField)) {
+      line[el.dataset.lineField] = readAmount(el);
     } else {
       line[el.dataset.lineField] = el.value;
       // A saved item fills its last price, if no price is typed yet.
@@ -1084,6 +1112,10 @@
       else if (el.dataset.tax) onTaxInput(el);
     };
     $('#editor').addEventListener('input', onEdit);
+    $('#editor').addEventListener('focusout', (e) => {
+      const el = e.target;
+      if (AMOUNT_LINE_FIELDS.includes(el.dataset.lineField) || AMOUNT_DOC_FIELDS.includes(el.dataset.field)) tidyAmount(el);
+    });
     $('#editor').addEventListener('change', (e) => {
       // Selects, radios and check boxes: 'input' already fired in modern browsers,
       // and handling it twice is harmless.

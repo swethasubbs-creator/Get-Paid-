@@ -264,3 +264,75 @@ test('work is saved and comes back after a reload', { skip: SKIP }, async () => 
   const second = await openPage(first.stored());
   assert.equal(second.$('#clientName').value, 'Corner Shop');
 });
+
+// ------------------------------------------------------------ owner journeys
+// Written as a plumber, Rivera Plumbing, would use the tool on a busy day.
+
+test('plumber: prices typed with commas and dollar signs are read the way they were meant', { skip: SKIP }, async () => {
+  const { w, $, set, text, stored } = await openPage(savedWith([], { business: { name: 'Rivera Plumbing' } }));
+  set($('#clientName'), 'Dana Lee');
+  set($('[data-line-field="description"]'), 'Water heater install');
+  const price = $('[data-line-field="price"]');
+  assert.equal(price.type, 'text', 'a plain text box, so a comma is never dropped');
+  assert.equal(price.getAttribute('inputmode'), 'decimal', 'phones still show the number keypad');
+  set(price, '1,200');
+  assert.match(text($('#paper')), /Total \$1,200\.00/);
+  assert.equal(stored().documents[0].lines[0].price, '1200');
+
+  price.dispatchEvent(new w.FocusEvent('focusout', { bubbles: true }));
+  assert.equal(price.value, '1200', 'leaving the box shows the number as it was read');
+
+  $('[data-action="add-line"]').click();
+  const parts = w.document.querySelectorAll('.app-line')[1];
+  set(parts.querySelector('[data-line-field="description"]'), 'Fittings');
+  set(parts.querySelector('[data-line-field="price"]'), '$45.50');
+  set($('#paid'), '500');
+  const paper = text($('#paper'));
+  assert.match(paper, /Total \$1,245\.50/);
+  assert.match(paper, /Balance due \$745\.50/);
+});
+
+test('plumber: an amount that is not a number is flagged, not silently counted', { skip: SKIP }, async () => {
+  const { $, set, text } = await openPage(savedWith([]));
+  set($('[data-line-field="description"]'), 'Drain cleaning');
+  const qty = $('[data-line-field="qty"]');
+  set(qty, 'two');
+  assert.equal(qty.getAttribute('aria-invalid'), 'true');
+  set(qty, '2');
+  assert.equal(qty.hasAttribute('aria-invalid'), false);
+  set($('[data-line-field="price"]'), '95');
+  assert.match(text($('#paper')), /Total \$190\.00/);
+});
+
+test('plumber: the invoice email greets the client by first name and says due on receipt', { skip: SKIP }, async () => {
+  const { $, set } = await openPage(savedWith([], { business: { name: 'Rivera Plumbing' } }));
+  set($('#clientName'), 'Dana Lee');
+  set($('#clientEmail'), 'dana@example.com');
+  set($('[data-line-field="description"]'), 'Replace kitchen faucet');
+  set($('[data-line-field="price"]'), '280');
+  $('#sendBtn').click();
+  const body = $('#emailBody').value;
+  assert.match(body, /^Hi Dana,/);
+  assert.match(body, /due on receipt/i);
+});
+
+test('cafe client: a business name is never cut down to its first word', { skip: SKIP }, async () => {
+  const { $, set } = await openPage(savedWith([]));
+  set($('#clientName'), 'Riverside Cafe');
+  set($('[data-line-field="price"]'), '50');
+  $('#sendBtn').click();
+  assert.match($('#emailBody').value, /^Hi Riverside Cafe,/);
+});
+
+test('an owner with many invoices can find one by number', { skip: SKIP }, async () => {
+  const saved = savedWith([sentInvoice(), sentInvoice({ id: 'inv2', number: 'INV-0002', status: 'paid' })]);
+  const { $, text } = await openPage(saved);
+  assert.match(text($('#docList')), /INV-0001/);
+  assert.match(text($('#docList')), /INV-0002/);
+  // Search narrows the list for an owner with many invoices.
+  const search = $('#docSearch');
+  search.value = '0002';
+  search.dispatchEvent(new search.ownerDocument.defaultView.Event('input', { bubbles: true }));
+  assert.doesNotMatch(text($('#docList')), /INV-0001/);
+  assert.match(text($('#docList')), /INV-0002/);
+});

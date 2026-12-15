@@ -66,6 +66,12 @@ test('emailFor writes a ready email for an invoice and a quote', () => {
   assert.match(e.body, /invoice INV-7 for \$80/);
   assert.match(e.body, /due on 2026-02-01/);
   assert.match(e.body, /How to pay:\nE-transfer/);
+  // A person is greeted by first name, the same way the reminders do it.
+  const p = S.emailFor({ ...inv, client: { name: 'Dana Lee' } }, { balance: 80, total: 80 }, fm, fd);
+  assert.match(p.body, /^Hi Dana,/);
+  // Due on receipt says so, instead of showing today's date.
+  const r = S.emailFor({ ...inv, issueDate: '2026-02-01', dueDate: '2026-02-01' }, { balance: 80, total: 80 }, fm, fd);
+  assert.match(r.body, /It's due on receipt\./);
   const q = S.emailFor({ ...inv, type: 'quote', number: 'Q-2' }, { balance: 0, total: 50 }, fm, fd);
   assert.equal(q.kind, 'quote');
   assert.match(q.body, /quote Q-2 for \$50/);

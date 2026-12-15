@@ -250,7 +250,7 @@
           <div class="kit-field">
             <label for="discountValue">Discount on the whole document</label>
             <div class="app-inline">
-              <input id="discountValue" class="kit-input" type="number" step="any" min="0" inputmode="decimal" data-field="docDiscount.value">
+              <input id="discountValue" class="kit-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-field="docDiscount.value">
               <label class="kit-visually-hidden" for="discountType">Discount type</label>
               <select id="discountType" class="kit-select app-narrow" data-field="docDiscount.type">
                 <option value="percent">%</option>
@@ -258,7 +258,7 @@
               </select>
             </div>
           </div>
-          <div class="kit-field"><label for="paid">Already paid (deposit)</label><input id="paid" class="kit-input" type="number" step="any" min="0" inputmode="decimal" data-field="paid"></div>
+          <div class="kit-field"><label for="paid">Already paid (deposit)</label><input id="paid" class="kit-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-field="paid"></div>
           <div class="kit-field app-span-2"><label for="terms">Terms</label><textarea id="terms" class="kit-textarea" data-field="terms" rows="2"></textarea></div>
         </div>
 

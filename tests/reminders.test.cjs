@@ -73,6 +73,13 @@ test('a company name is used whole in the greeting', () => {
   assert.equal(R.firstName('Riverside Cafe Ltd'), 'Riverside Cafe Ltd');
   assert.equal(R.firstName('Priya Shah'), 'Priya');
   assert.equal(R.firstName(''), '');
+  // Found when testing as an owner: a business without Ltd or Inc was greeted by its first word.
+  assert.equal(R.firstName('Riverside Cafe'), 'Riverside Cafe');
+  assert.equal(R.firstName('Maple Street Bakery'), 'Maple Street Bakery');
+  assert.equal(R.firstName('Smith & Sons'), 'Smith & Sons');
+  assert.equal(R.firstName('Dr. Ana Ruiz'), 'Dr. Ana Ruiz');
+  assert.equal(R.firstName('Dana Lee'), 'Dana');
+  assert.equal(R.firstName('  Dana   Lee '), 'Dana');
 });
 
 test('the AI never sees names, amounts or payment details, and they come back after', () => {
