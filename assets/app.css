@@ -187,6 +187,10 @@ details.kit-card > summary { cursor: pointer; }
 
 /* About and questions */
 .kit-about { max-width: 900px; margin: var(--kit-space-6, 3rem) auto; padding: 0 var(--kit-space-4); }
+.app-video { display: grid; grid-template-columns: minmax(0, 14rem) 1fr; gap: 1.25rem; align-items: start; margin: 1.5rem 0; }
+.app-video video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 12px; background: #0f6b5f; }
+.app-video h3 { margin-top: 0; }
+@media (max-width: 520px) { .app-video { grid-template-columns: 1fr; } .app-video video { max-width: 14rem; } }
 
 @media (max-width: 820px) {
   .app-intro { padding: var(--kit-space-3) var(--kit-space-3) 0; }

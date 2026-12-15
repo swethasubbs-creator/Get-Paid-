@@ -5,6 +5,8 @@ No account, no server, no tracking. Everything you type stays on your device.
 
 **[Open Get Paid](https://swethasubbs-creator.github.io/get-paid/)** · Part of [Small Business Kit](https://swethasubbs-creator.github.io/small-business-kit/), a set of free tools for small businesses.
 
+[Watch the 15-second video](assets/video/launch-15s.mp4) (MP4, 0.5 MB, music and no speech). It also plays on the Get Paid page.
+
 ## Who it's for
 
 Freelancers, trades, consultants, cleaners, tutors, small shops and studios: anyone who sends invoices to clients and wants to be paid on time without signing up for accounting software or a monthly plan.

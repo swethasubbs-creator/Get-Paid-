@@ -1,6 +1,6 @@
 /* Offline support: keep a copy of the app so it opens without a connection.
  * Bump VERSION whenever a file below changes. Part of Small Business Kit. MIT License. */
-const VERSION = 'get-paid-v2.0.0';
+const VERSION = 'get-paid-v2.0.1';
 const FILES = [
   './',
   './index.html',
@@ -35,6 +35,8 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   // Only this site's own files. AI requests go straight to the network and are never stored.
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  // Videos stream in pieces and aren't kept offline; let the browser fetch them directly.
+  if (req.headers.has('range') || /\.(mp4|webm|vtt)$/i.test(new URL(req.url).pathname)) return;
   event.respondWith(
     fetch(req)
       .then((res) => {
